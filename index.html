@@ -6,5 +6,88 @@
 <body>
     <h1>StarFox is live!</h1>
     <p>This is a test page.</p>
+
+    <!-- Focal image -->
+    <img id="pql-focal"
+         src="https://th.bing.com/th/id/OIP.fenZIo5ZykReBK9eDvks-wHaE7?w=253&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+         alt="StarFox Focal"
+         style="cursor:pointer; border:3px solid #2f8cff;">
+
+    <script>
+        // --- HAPTIC ENGINE -------------------------------------------------
+
+        function playHapticPattern(pattern) {
+            const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+            const gp = gamepads[0];
+
+            // Gamepad haptics (if available)
+            if (gp && gp.vibrationActuator && gp.vibrationActuator.playEffect) {
+                switch (pattern) {
+                    case "PQL_INJECT_OK":
+                        gp.vibrationActuator.playEffect("dual-rumble", {
+                            duration: 160,
+                            strongMagnitude: 0.9,
+                            weakMagnitude: 0.3
+                        });
+                        break;
+                    case "PQL_INJECT_ERROR":
+                        gp.vibrationActuator.playEffect("dual-rumble", {
+                            duration: 260,
+                            strongMagnitude: 0.2,
+                            weakMagnitude: 1.0
+                        });
+                        break;
+                }
+            } else if (navigator.vibrate) {
+                // Fallback: device vibration
+                if (pattern === "PQL_INJECT_OK") {
+                    navigator.vibrate([80, 40, 80]);
+                } else if (pattern === "PQL_INJECT_ERROR") {
+                    navigator.vibrate([200, 60, 200]);
+                }
+            }
+        }
+
+        // --- PQL INJECTOR BRIDGE -------------------------------------------
+
+        function injectPql(query) {
+            // Stub: your real PQL injector would live here.
+            // We simulate success/failure based on query content.
+            if (query && query.includes("UNLOCK")) {
+                return { type: "UNLOCK_SUCCESS" };
+            } else {
+                return { type: "UNLOCK_ERROR" };
+            }
+        }
+
+        function handlePqlEvent(event) {
+            if (!event || !event.type) return;
+
+            if (event.type === "UNLOCK_SUCCESS") {
+                playHapticPattern("PQL_INJECT_OK");
+            } else if (event.type === "UNLOCK_ERROR") {
+                playHapticPattern("PQL_INJECT_ERROR");
+            }
+        }
+
+        // --- IMAGE AS CONDUCTOR --------------------------------------------
+
+        const focal = document.getElementById("pql-focal");
+
+        focal.addEventListener("click", () => {
+            // Example PQL payload – swap this for your real injector call
+            const event = injectPql("PQL UNLOCK STARFOX");
+
+            // Conduct haptics based on PQL result
+            handlePqlEvent(event);
+
+            // Optional: small visual pulse on the image
+            focal.style.transform = "scale(1.03)";
+            focal.style.transition = "transform 120ms ease-out";
+            setTimeout(() => {
+                focal.style.transform = "scale(1)";
+            }, 120);
+        });
+    </script>
 </body>
 </html>
